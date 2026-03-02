@@ -23,7 +23,7 @@ namespace restaurantfinalupdated.Controllers
         // POST: Account/Register
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Register(User user)
+        public async Task<IActionResult> Register(User user, string userType)
         {
             if (ModelState.IsValid)
             {
@@ -37,17 +37,28 @@ namespace restaurantfinalupdated.Controllers
                 }
 
                 user.RegistrationDate = DateTime.Now;
-                user.Role = "Customer";
+                user.UserType = userType; // "User" or "Owner"
                 user.IsActive = true;
 
                 _context.Add(user);
                 await _context.SaveChangesAsync();
 
+                // Automatically log in the user
                 HttpContext.Session.SetString("UserId", user.Id.ToString());
                 HttpContext.Session.SetString("UserName", user.Name);
-                HttpContext.Session.SetString("UserRole", user.Role);
+                HttpContext.Session.SetString("UserType", user.UserType);
 
-                return RedirectToAction("Index", "Home");
+                TempData["Message"] = "Registration successful! Welcome to Restaurant App.";
+
+                // Redirect based on user type
+                if (user.UserType == "Owner")
+                {
+                    return RedirectToAction("MyRestaurants", "Restaurant");
+                }
+                else
+                {
+                    return RedirectToAction("Index", "Home");
+                }
             }
             return View(user);
         }
@@ -78,17 +89,29 @@ namespace restaurantfinalupdated.Controllers
                 return View();
             }
 
+            // Store user info in session
             HttpContext.Session.SetString("UserId", user.Id.ToString());
             HttpContext.Session.SetString("UserName", user.Name);
-            HttpContext.Session.SetString("UserRole", user.Role);
+            HttpContext.Session.SetString("UserType", user.UserType);
 
-            return RedirectToAction("Index", "Home");
+            TempData["Message"] = $"Welcome back, {user.Name}!";
+
+            // Redirect based on user type
+            if (user.UserType == "Owner")
+            {
+                return RedirectToAction("MyRestaurants", "Restaurant");
+            }
+            else
+            {
+                return RedirectToAction("Index", "Home");
+            }
         }
 
         // GET: Account/Logout
         public IActionResult Logout()
         {
             HttpContext.Session.Clear();
+            TempData["Message"] = "You have been logged out successfully.";
             return RedirectToAction("Index", "Home");
         }
 
@@ -104,7 +127,7 @@ namespace restaurantfinalupdated.Controllers
             var user = await _context.Users
                 .Include(u => u.OwnedRestaurants)
                 .Include(u => u.Reviews)
-                .ThenInclude(r => r.Restaurant)
+                    .ThenInclude(r => r.Restaurant!)
                 .FirstOrDefaultAsync(u => u.Id == int.Parse(userId));
 
             if (user == null)

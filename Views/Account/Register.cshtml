@@ -38,16 +38,21 @@
                     </div>
 
                     <div class="form-group mb-3">
-                        <label>Account Type</label>
-                        <div>
+                        <label class="control-label">I want to register as:</label>
+                        <div class="mt-2">
                             <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="radio" name="Role" id="roleCustomer"
-                                       value="Customer" checked>
-                                <label class="form-check-label" for="roleCustomer">Customer</label>
+                                <input class="form-check-input" type="radio" name="userType" id="userTypeUser"
+                                       value="User" checked>
+                                <label class="form-check-label" for="userTypeUser">
+                                    <i class="bi bi-person"></i> Regular User (Can browse and review restaurants)
+                                </label>
                             </div>
                             <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="radio" name="Role" id="roleOwner" value="Owner">
-                                <label class="form-check-label" for="roleOwner">Business Owner</label>
+                                <input class="form-check-input" type="radio" name="userType" id="userTypeOwner"
+                                       value="Owner">
+                                <label class="form-check-label" for="userTypeOwner">
+                                    <i class="bi bi-shop"></i> Restaurant Owner (Can register and manage restaurants)
+                                </label>
                             </div>
                         </div>
                     </div>
@@ -59,6 +64,20 @@
 
                 <p>
                     Already have an account? <a asp-action="Login">Login here</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Account Types</h5>
+                <h6><i class="bi bi-person"></i> Regular User</h6>
+                <p class="text-muted small">Browse restaurants, read reviews, and write your own reviews.</p>
+
+                <h6 class="mt-3"><i class="bi bi-shop"></i> Restaurant Owner</h6>
+                <p class="text-muted small">Register your restaurant, manage listings, and reply to customer reviews.
                 </p>
             </div>
         </div>

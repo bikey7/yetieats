@@ -14,7 +14,7 @@ namespace restaurantfinalupdated.Controllers
             _context = context;
         }
 
-        // GET: Restaurant (Public listing for customers)
+        // GET: Restaurant (Public listing for users)
         public async Task<IActionResult> Index(string cuisine, string searchString)
         {
             IQueryable<Restaurant> restaurants = _context.Restaurants
@@ -52,12 +52,15 @@ namespace restaurantfinalupdated.Controllers
             return View(restaurantList);
         }
 
-        // GET: Restaurant/MyRestaurants (For business owners)
+        // GET: Restaurant/MyRestaurants (For owners only)
         public async Task<IActionResult> MyRestaurants()
         {
             var userId = HttpContext.Session.GetString("UserId");
-            if (string.IsNullOrEmpty(userId))
+            var userType = HttpContext.Session.GetString("UserType");
+
+            if (string.IsNullOrEmpty(userId) || userType != "Owner")
             {
+                TempData["Error"] = "You must be logged in as an owner to access this page.";
                 return RedirectToAction("Login", "Account");
             }
 
@@ -80,7 +83,7 @@ namespace restaurantfinalupdated.Controllers
             var restaurant = await _context.Restaurants
                 .Include(r => r.Owner)
                 .Include(r => r.Reviews)
-                    .ThenInclude(r => r.User)
+                    .ThenInclude(r => r.User!)
                 .FirstOrDefaultAsync(m => m.Id == id);
 
             if (restaurant == null)
@@ -91,12 +94,15 @@ namespace restaurantfinalupdated.Controllers
             return View(restaurant);
         }
 
-        // GET: Restaurant/Create (For business owners)
+        // GET: Restaurant/Create (For owners only)
         public IActionResult Create()
         {
             var userId = HttpContext.Session.GetString("UserId");
-            if (string.IsNullOrEmpty(userId))
+            var userType = HttpContext.Session.GetString("UserType");
+
+            if (string.IsNullOrEmpty(userId) || userType != "Owner")
             {
+                TempData["Error"] = "You must be logged in as an owner to register a restaurant.";
                 return RedirectToAction("Login", "Account");
             }
 
@@ -106,10 +112,12 @@ namespace restaurantfinalupdated.Controllers
         // POST: Restaurant/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Name,Description,Location,City,PhoneNumber,CuisineType,OpeningHours,Website,ImageUrl,PriceRange,OwnerEmail")] Restaurant restaurant)
+        public async Task<IActionResult> Create(Restaurant restaurant)
         {
             var userId = HttpContext.Session.GetString("UserId");
-            if (string.IsNullOrEmpty(userId))
+            var userType = HttpContext.Session.GetString("UserType");
+
+            if (string.IsNullOrEmpty(userId) || userType != "Owner")
             {
                 return RedirectToAction("Login", "Account");
             }
@@ -128,9 +136,11 @@ namespace restaurantfinalupdated.Controllers
                 _context.Add(restaurant);
                 await _context.SaveChangesAsync();
 
-                TempData["Message"] = "Restaurant created successfully and pending approval";
+                TempData["Message"] = "Restaurant registered successfully! It will be visible after admin approval.";
                 return RedirectToAction(nameof(MyRestaurants));
             }
+
+            // If we got this far, something failed, redisplay form
             return View(restaurant);
         }
 
@@ -143,7 +153,9 @@ namespace restaurantfinalupdated.Controllers
             }
 
             var userId = HttpContext.Session.GetString("UserId");
-            if (string.IsNullOrEmpty(userId))
+            var userType = HttpContext.Session.GetString("UserType");
+
+            if (string.IsNullOrEmpty(userId) || userType != "Owner")
             {
                 return RedirectToAction("Login", "Account");
             }
@@ -157,7 +169,8 @@ namespace restaurantfinalupdated.Controllers
             // Check if user owns this restaurant
             if (restaurant.OwnerId != int.Parse(userId))
             {
-                return Forbid();
+                TempData["Error"] = "You can only edit your own restaurants.";
+                return RedirectToAction(nameof(MyRestaurants));
             }
 
             return View(restaurant);
@@ -166,7 +179,7 @@ namespace restaurantfinalupdated.Controllers
         // POST: Restaurant/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,Name,Description,Location,City,PhoneNumber,CuisineType,OpeningHours,Website,ImageUrl,PriceRange,OwnerEmail")] Restaurant restaurant)
+        public async Task<IActionResult> Edit(int id, Restaurant restaurant)
         {
             if (id != restaurant.Id)
             {
@@ -174,7 +187,9 @@ namespace restaurantfinalupdated.Controllers
             }
 
             var userId = HttpContext.Session.GetString("UserId");
-            if (string.IsNullOrEmpty(userId))
+            var userType = HttpContext.Session.GetString("UserType");
+
+            if (string.IsNullOrEmpty(userId) || userType != "Owner")
             {
                 return RedirectToAction("Login", "Account");
             }
@@ -188,7 +203,8 @@ namespace restaurantfinalupdated.Controllers
             // Check if user owns this restaurant
             if (existingRestaurant.OwnerId != int.Parse(userId))
             {
-                return Forbid();
+                TempData["Error"] = "You can only edit your own restaurants.";
+                return RedirectToAction(nameof(MyRestaurants));
             }
 
             // Remove validation errors for navigation properties
@@ -210,12 +226,11 @@ namespace restaurantfinalupdated.Controllers
                     existingRestaurant.Website = restaurant.Website;
                     existingRestaurant.ImageUrl = restaurant.ImageUrl;
                     existingRestaurant.PriceRange = restaurant.PriceRange;
-                    existingRestaurant.OwnerEmail = restaurant.OwnerEmail;
 
                     _context.Update(existingRestaurant);
                     await _context.SaveChangesAsync();
 
-                    TempData["Message"] = "Restaurant updated successfully";
+                    TempData["Message"] = "Restaurant updated successfully!";
                 }
                 catch (DbUpdateConcurrencyException)
                 {
@@ -242,7 +257,9 @@ namespace restaurantfinalupdated.Controllers
             }
 
             var userId = HttpContext.Session.GetString("UserId");
-            if (string.IsNullOrEmpty(userId))
+            var userType = HttpContext.Session.GetString("UserType");
+
+            if (string.IsNullOrEmpty(userId) || userType != "Owner")
             {
                 return RedirectToAction("Login", "Account");
             }
@@ -260,7 +277,8 @@ namespace restaurantfinalupdated.Controllers
             // Check if user owns this restaurant
             if (restaurant.OwnerId != int.Parse(userId))
             {
-                return Forbid();
+                TempData["Error"] = "You can only delete your own restaurants.";
+                return RedirectToAction(nameof(MyRestaurants));
             }
 
             return View(restaurant);
@@ -272,7 +290,9 @@ namespace restaurantfinalupdated.Controllers
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var userId = HttpContext.Session.GetString("UserId");
-            if (string.IsNullOrEmpty(userId))
+            var userType = HttpContext.Session.GetString("UserType");
+
+            if (string.IsNullOrEmpty(userId) || userType != "Owner")
             {
                 return RedirectToAction("Login", "Account");
             }
@@ -283,7 +303,8 @@ namespace restaurantfinalupdated.Controllers
                 // Check if user owns this restaurant
                 if (restaurant.OwnerId != int.Parse(userId))
                 {
-                    return Forbid();
+                    TempData["Error"] = "You can only delete your own restaurants.";
+                    return RedirectToAction(nameof(MyRestaurants));
                 }
 
                 _context.Restaurants.Remove(restaurant);

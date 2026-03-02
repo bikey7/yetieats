@@ -26,13 +26,15 @@ if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
+    app.UseHttpsRedirection(); // Only in production
 }
 else
 {
     app.UseDeveloperExceptionPage();
+    // In development, don't force HTTPS to avoid the warning
+    // app.UseHttpsRedirection(); // Commented out
 }
 
-app.UseHttpsRedirection();
 app.UseStaticFiles();
 
 app.UseRouting();

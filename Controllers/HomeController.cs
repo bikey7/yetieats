@@ -19,7 +19,8 @@ namespace restaurantfinalupdated.Controllers
 
         public async Task<IActionResult> Index()
         {
-            var recentRestaurants = await _context.Restaurants
+            // Get approved restaurants for homepage
+            var restaurants = await _context.Restaurants
                 .Include(r => r.Owner)
                 .Include(r => r.Reviews)
                 .Where(r => r.IsApproved)
@@ -27,7 +28,7 @@ namespace restaurantfinalupdated.Controllers
                 .Take(6)
                 .ToListAsync();
 
-            return View(recentRestaurants);
+            return View(restaurants);
         }
 
         public IActionResult Privacy()
@@ -48,6 +49,7 @@ namespace restaurantfinalupdated.Controllers
         [HttpPost]
         public IActionResult Contact(string name, string email, string subject, string message)
         {
+            // Here you would typically send an email
             TempData["Message"] = "Thank you for contacting us! We'll get back to you soon.";
             return View();
         }

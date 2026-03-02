@@ -24,6 +24,13 @@ namespace restaurantfinalupdated.Models
         [Display(Name = "Your Review")]
         public string Comment { get; set; } = string.Empty;
 
+        [Display(Name = "Owner Reply")]
+        [StringLength(1000, ErrorMessage = "Reply cannot exceed 1000 characters")]
+        public string? OwnerReply { get; set; }
+
+        [Display(Name = "Reply Date")]
+        public DateTime? ReplyDate { get; set; }
+
         [Display(Name = "Review Date")]
         public DateTime Date { get; set; } = DateTime.Now;
 

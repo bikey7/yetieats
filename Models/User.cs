@@ -30,8 +30,8 @@ namespace restaurantfinalupdated.Models
         [Display(Name = "Confirm Password")]
         public string? ConfirmPassword { get; set; }
 
-        [Display(Name = "Role")]
-        public string Role { get; set; } = "Customer";
+        [Display(Name = "User Type")]
+        public string UserType { get; set; } = "User"; // "User" or "Owner"
 
         [Display(Name = "Registration Date")]
         public DateTime RegistrationDate { get; set; } = DateTime.Now;

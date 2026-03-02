@@ -14,6 +14,7 @@ namespace restaurantfinalupdated.Models
         [Display(Name = "Restaurant Name")]
         public string Name { get; set; } = string.Empty;
 
+        [Required(ErrorMessage = "Description is required")]
         [StringLength(500, ErrorMessage = "Description cannot exceed 500 characters")]
         [Display(Name = "Description")]
         public string? Description { get; set; }
@@ -21,7 +22,7 @@ namespace restaurantfinalupdated.Models
         [Required(ErrorMessage = "Location is required")]
         [StringLength(200, ErrorMessage = "Location cannot exceed 200 characters")]
         [Display(Name = "Location")]
-        public string Location { get; set; } = string.Empty;  // Changed from Address
+        public string Location { get; set; } = string.Empty;  // Changed from Address to Location
 
         [Display(Name = "City")]
         [StringLength(50)]
@@ -32,7 +33,7 @@ namespace restaurantfinalupdated.Models
         public string? PhoneNumber { get; set; }
 
         [Display(Name = "Cuisine Type")]
-        public string? CuisineType { get; set; }  // Changed from Cuisine
+        public string? CuisineType { get; set; }  // Changed from Cuisine to CuisineType
 
         [Range(0, 5, ErrorMessage = "Rating must be between 0 and 5")]
         [Display(Name = "Rating")]
@@ -51,15 +52,11 @@ namespace restaurantfinalupdated.Models
         [Display(Name = "Price Range")]
         public string? PriceRange { get; set; }
 
-        [Display(Name = "Owner Email")]
-        [EmailAddress]
-        public string? OwnerEmail { get; set; }
-
         [Display(Name = "Owner ID")]
-        public int? OwnerId { get; set; }
+        public int OwnerId { get; set; }  // Made non-nullable since it's required
 
         [Display(Name = "Is Approved")]
-        public bool IsApproved { get; set; } = true;
+        public bool IsApproved { get; set; } = false;  // New restaurants need approval
 
         [Display(Name = "Created Date")]
         public DateTime CreatedDate { get; set; } = DateTime.Now;
