@@ -1,0 +1,102 @@
+@model IEnumerable<restaurantfinalupdated.Models.Restaurant>
+
+@{
+    ViewData["Title"] = "Pending Restaurant Approvals";
+}
+
+<div class="container">
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="display-6">
+                <i class="bi bi-clock-history"></i> Pending Restaurant Approvals
+            </h1>
+            <p class="text-muted">Review and approve restaurants submitted by owners</p>
+        </div>
+        <div class="col-auto">
+            <a asp-action="Dashboard" class="btn btn-outline-secondary">
+                <i class="bi bi-speedometer2"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-success">
+            <i class="bi bi-check-circle-fill"></i>
+            No pending restaurant approvals. All restaurants have been reviewed!
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var item in Model)
+            {
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100 border-warning">
+                        <div class="card-header bg-warning text-dark">
+                            <strong>Pending Approval</strong>
+                            <span class="float-end">Submitted: @item.CreatedDate.ToString("MMM dd, yyyy")</span>
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(item.ImageUrl))
+                        {
+                            <img src="@item.ImageUrl" class="card-img-top" alt="@item.Name"
+                                 style="height: 180px; object-fit: cover;">
+                        }
+                        else
+                        {
+                            <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center"
+                                 style="height: 180px;">
+                                <span class="text-white">No Image</span>
+                            </div>
+                        }
+
+                        <div class="card-body">
+                            <h5 class="card-title">@item.Name</h5>
+                            <p class="card-text">
+                                <small class="text-muted">
+                                    <i class="bi bi-tag"></i> @item.CuisineType<br />
+                                    <i class="bi bi-geo-alt"></i> @item.Location<br />
+                                    <i class="bi bi-person"></i> Owner: @item.Owner?.Name<br />
+                                    <i class="bi bi-envelope"></i> @item.Owner?.Email
+                                </small>
+                            </p>
+
+                            @if (!string.IsNullOrEmpty(item.PhoneNumber))
+                            {
+                                <p class="card-text"><i class="bi bi-telephone"></i> @item.PhoneNumber</p>
+                            }
+
+                            <p class="card-text">@(item.Description?.Length > 100 ? item.Description.Substring(0, 100) + "..." :
+                                                        item.Description)</p>
+                            </div>
+
+                            <div class="card-footer bg-transparent">
+                                <div class="btn-group w-100" role="group">
+                                    <form asp-action="ApproveRestaurant" asp-route-id="@item.Id" method="post"
+                                          style="display: inline; width: 33.33%;">
+                                        <button type="submit" class="btn btn-success w-100"
+                                                onclick="return confirm('Approve this restaurant? It will become visible to users.')">
+                                            <i class="bi bi-check-circle"></i> Approve
+                                        </button>
+                                    </form>
+
+                                    <form asp-action="RejectRestaurant" asp-route-id="@item.Id" method="post"
+                                          style="display: inline; width: 33.33%;">
+                                        <button type="submit" class="btn btn-danger w-100"
+                                                onclick="return confirm('Reject this restaurant? It will be permanently deleted.')">
+                                            <i class="bi bi-x-circle"></i> Reject
+                                        </button>
+                                    </form>
+
+                                    <a asp-action="RestaurantDetails" asp-route-id="@item.Id" class="btn btn-info w-100">
+                                        <i class="bi bi-eye"></i> View
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>

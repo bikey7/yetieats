@@ -1,0 +1,122 @@
+@model restaurantfinalupdated.Models.User
+
+@{
+    ViewData["Title"] = "My Profile";
+}
+
+<h1>My Profile</h1>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Account Information</h5>
+                
+                <dl class="row">
+                    <dt class="col-sm-4">Name</dt>
+                    <dd class="col-sm-8">@Model.Name</dd>
+                    
+                    <dt class="col-sm-4">Email</dt>
+                    <dd class="col-sm-8">@Model.Email</dd>
+                    
+                    <dt class="col-sm-4">Account Type</dt>
+                    <dd class="col-sm-8">
+                        @if (Model.UserType == "Owner")
+                        {
+                            <span class="badge bg-warning text-dark">Restaurant Owner</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-info">Regular User</span>
+                        }
+                    </dd>
+                    
+                    <dt class="col-sm-4">Member Since</dt>
+                    <dd class="col-sm-8">@Model.RegistrationDate.ToString("MMMM dd, yyyy")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    
+    @if (Model.UserType == "Owner" && Model.OwnedRestaurants != null && Model.OwnedRestaurants.Any())
+    {
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">My Restaurants</h5>
+                    <ul class="list-group">
+                        @foreach (var restaurant in Model.OwnedRestaurants)
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <a asp-controller="Restaurant" asp-action="Details" asp-route-id="@restaurant.Id">
+                                    @restaurant.Name
+                                </a>
+                                @if (restaurant.IsApproved)
+                                {
+                                    <span class="badge bg-success">Approved</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning">Pending</span>
+                                }
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+    }
+    
+    @if (Model.Reviews != null && Model.Reviews.Any())
+    {
+        <div class="col-md-12 mt-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">My Reviews</h5>
+                    
+                    <div class="list-group">
+                        @foreach (var review in Model.Reviews)
+                        {
+                            <div class="list-group-item">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">
+                                        <a asp-controller="Restaurant" asp-action="Details" asp-route-id="@review.RestaurantId">
+                                            @review.Restaurant?.Name
+                                        </a>
+                                    </h6>
+                                    <small>@review.Date.ToString("MMM dd, yyyy")</small>
+                                </div>
+                                <div class="mb-1">
+                                    @for (int i = 1; i <= 5; i++)
+                                    {
+                                        if (i <= review.Rating)
+                                        {
+                                            <i class="bi bi-star-fill text-warning"></i>
+                                        }
+                                        else
+                                        {
+                                            <i class="bi bi-star text-warning"></i>
+                                        }
+                                    }
+                                </div>
+                                <p class="mb-1">@review.Comment</p>
+                                
+                                @if (!string.IsNullOrEmpty(review.OwnerReply))
+                                {
+                                    <div class="mt-2 p-2 bg-light rounded">
+                                        <strong class="text-success">Owner Reply:</strong>
+                                        <p class="mb-0">@review.OwnerReply</p>
+                                        @if (review.ReplyDate.HasValue)
+                                        {
+                                            <small class="text-muted">Replied on @review.ReplyDate.Value.ToString("MMM dd, yyyy")</small>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
