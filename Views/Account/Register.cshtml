@@ -1,0 +1,91 @@
+@model restaurantfinalupdated.Models.User
+
+@{
+    ViewData["Title"] = "Register";
+}
+
+<h1>Create Account</h1>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <form asp-action="Register">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                    <div class="form-group mb-3">
+                        <label asp-for="Name" class="control-label"></label>
+                        <input asp-for="Name" class="form-control" />
+                        <span asp-validation-for="Name" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label asp-for="Email" class="control-label"></label>
+                        <input asp-for="Email" class="form-control" />
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label asp-for="Password" class="control-label"></label>
+                        <input asp-for="Password" class="form-control" type="password" />
+                        <span asp-validation-for="Password" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label asp-for="ConfirmPassword" class="control-label"></label>
+                        <input asp-for="ConfirmPassword" class="form-control" type="password" />
+                        <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label class="control-label">I want to register as:</label>
+                        <div class="mt-2">
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="userType" id="userTypeUser"
+                                       value="User" checked>
+                                <label class="form-check-label" for="userTypeUser">
+                                    <i class="bi bi-person"></i> Regular User (Can browse and review restaurants)
+                                </label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="userType" id="userTypeOwner"
+                                       value="Owner">
+                                <label class="form-check-label" for="userTypeOwner">
+                                    <i class="bi bi-shop"></i> Restaurant Owner (Can register and manage restaurants)
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <input type="submit" value="Register" class="btn btn-primary" />
+                    </div>
+                </form>
+
+                <p>
+                    Already have an account? <a asp-action="Login">Login here</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Account Types</h5>
+                <h6><i class="bi bi-person"></i> Regular User</h6>
+                <p class="text-muted small">Browse restaurants, read reviews, and write your own reviews.</p>
+
+                <h6 class="mt-3"><i class="bi bi-shop"></i> Restaurant Owner</h6>
+                <p class="text-muted small">Register your restaurant, manage listings, and reply to customer reviews.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

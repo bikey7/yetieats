@@ -1,0 +1,162 @@
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="container">
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="display-6">
+                <i class="bi bi-speedometer2"></i> Admin Dashboard
+            </h1>
+            <p class="text-muted">Welcome to the admin panel. Manage restaurants, users, and approvals.</p>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-primary h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Total Users</h6>
+                            <h2 class="mb-0">@ViewBag.TotalUsers</h2>
+                        </div>
+                        <i class="bi bi-people fs-1"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-success h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Restaurant Owners</h6>
+                            <h2 class="mb-0">@ViewBag.TotalOwners</h2>
+                        </div>
+                        <i class="bi bi-shop fs-1"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-info h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Regular Users</h6>
+                            <h2 class="mb-0">@ViewBag.TotalCustomers</h2>
+                        </div>
+                        <i class="bi bi-person fs-1"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-warning h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Total Restaurants</h6>
+                            <h2 class="mb-0">@ViewBag.TotalRestaurants</h2>
+                        </div>
+                        <i class="bi bi-building fs-1"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Second Row of Stats -->
+    <div class="row mb-4">
+        <div class="col-md-4 mb-3">
+            <div class="card border-danger h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title text-danger">Pending Approvals</h6>
+                            <h2 class="mb-0 text-danger">@ViewBag.PendingRestaurants</h2>
+                        </div>
+                        <i class="bi bi-clock-history fs-1 text-danger"></i>
+                    </div>
+                    <a asp-action="PendingRestaurants" class="stretched-link"></a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card border-success h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title text-success">Approved Restaurants</h6>
+                            <h2 class="mb-0 text-success">@ViewBag.ApprovedRestaurants</h2>
+                        </div>
+                        <i class="bi bi-check-circle fs-1 text-success"></i>
+                    </div>
+                    <a asp-action="ApprovedRestaurants" class="stretched-link"></a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card border-info h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title text-info">Total Reviews</h6>
+                            <h2 class="mb-0 text-info">@ViewBag.TotalReviews</h2>
+                        </div>
+                        <i class="bi bi-star fs-1 text-info"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row">
+        <div class="col-md-4 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="bi bi-clock-history text-warning"></i>
+                        Pending Approvals
+                    </h5>
+                    <p class="card-text">Review and approve new restaurant registrations.</p>
+                    <a asp-action="PendingRestaurants" class="btn btn-warning">Go to Approvals</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="bi bi-people text-primary"></i>
+                        Manage Users
+                    </h5>
+                    <p class="card-text">View and manage all users (activate/deactivate).</p>
+                    <a asp-action="ManageUsers" class="btn btn-primary">Manage Users</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="bi bi-building text-success"></i>
+                        All Restaurants
+                    </h5>
+                    <p class="card-text">View and manage all approved restaurants.</p>
+                    <a asp-action="ApprovedRestaurants" class="btn btn-success">View All</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
